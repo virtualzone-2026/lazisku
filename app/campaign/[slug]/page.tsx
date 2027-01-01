@@ -1,7 +1,9 @@
 // app/campaign/[slug]/page.tsx
 import { Metadata } from 'next';
 import CampaignDetailClient from '@/components/CampaignDetailClient';
-import { createClient } from '@sanity/client';
+import { getProgram } from '@/lib/programs';
+import { notFound } from 'next/navigation';
+import { clientRead as serverMetadataClient } from '@/lib/sanity';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -11,13 +13,6 @@ interface Props {
 export const dynamic = 'force-dynamic';
 
 // 🚀 BYPASS CLIENT: Menggunakan token tulis/baca rahasia agar kebal dari delay cache/CDN Sanity
-const serverMetadataClient = createClient({
-  projectId: '61d8vnuq',
-  dataset: 'production',
-  useCdn: false, // Wajib false agar datanya langsung ditarik real-time dari master database
-  apiVersion: '2024-01-01',
-  token: 'sk44JM4AlD6urcLa9Ak9vvnRpLGlsRai9aftW1wPA4w9zxwhrCpKREk2ArKU25K4kENIPxVXenu4kZhm2cOSaxGP69kz8az2qM2BZDIVzqyAGLjIvVTGKMu39CExUrKwbw2wCb2bfxKPgZ4lqEt2nwLZT4HEc4XT1qfrZ0i6KYupIlT6IOlP',
-});
 
 // ===================================================================
 // 🚀 DYNAMIC METADATA: Murni query server-to-server (Anti-Timeout / Kebal 404)
@@ -30,8 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     siteUrl = siteUrl.replace('https://', 'https://www.');
   }
   
-  let campaignTitle = 'Sedekah Subuh | LAZIS Khoiro Ummah';
-  let campaignDesc = 'Awali hari dengan keberkahan. Sedekah subuh adalah waktu terbaik untuk berbagi kebaikan.'; 
+  let campaignTitle = 'Program Donasi | LAZIS Khoiro Ummah';
+  let campaignDesc = 'Informasi program kebaikan LAZIS Khoiro Ummah.';
   let imageUrl = '';
 
   try {
@@ -56,8 +51,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
           campaignDesc = found.description.slice(0, 140) + '...';
         } else if (Array.isArray(found.description)) {
           const plainText = found.description
-            .filter((block: any) => block._type === 'block' && block.children)
-            .map((block: any) => block.children.map((child: any) => child.text).join(''))
+            .filter((block: { _type?:string;children?:{text?:string}[] }) => block._type === 'block' && Array.isArray(block.children))
+            .map((block: {children:{text?:string}[]}) => block.children.map(child=>child.text||'').join(''))
             .join(' ');
           if (plainText) campaignDesc = plainText.slice(0, 140) + '...';
         }
@@ -75,7 +70,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   // ABSOLUTE JAMINAN: Jika database kosong/eror, paksa pakai gambar asset blog yang terbukti sukses lolos WhatsApp
   if (!imageUrl) {
-    imageUrl = 'https://cdn.sanity.io/images/61d8vnuq/production/54504f4c2810fb8bece0e88229ef5e2ad6f0ba8c-1200x630.jpg?format=jpg';
+    imageUrl = '/images/banner-utama.png';
   }
 
   return {
@@ -117,5 +112,8 @@ export default async function CampaignPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const { ref } = await searchParams;
 
-  return <CampaignDetailClient slug={slug} referral={ref || null} />;
+  let program;
+  try{program=await getProgram(slug);}catch{return <p role="alert" className="text-center py-20">Program belum dapat dimuat. Silakan coba kembali.</p>;}
+  if(!program)notFound();
+  return <CampaignDetailClient key={slug} program={program} referral={ref || null} />;
 }

@@ -48,7 +48,7 @@ export default function Hero() {
 
         {/* Deskripsi Pendek Pendukung */}
         <p className="text-gray-100 text-sm md:text-lg mb-12 max-w-3xl leading-relaxed tracking-wide font-normal drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-          Salurkan bantuan terbaik Anda secara transparan, amanah, dan instan menggunakan QRIS. Setiap rupiah yang Anda donasikan adalah jembatan masa depan bagi sesama.
+          Kenali program kebaikan kami. Pembayaran online sementara dalam pemeliharaan.
         </p>
 
         {/* Tombol CTA Premium Action Button */}
@@ -60,7 +60,7 @@ export default function Hero() {
           <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
           
           <span className="relative z-10 flex items-center gap-2">
-            ★ Donasi Sekarang
+            ★ Lihat Program
           </span>
           <svg 
             className="w-4 h-4 transition-transform duration-300 ease-out group-hover:translate-x-1 relative z-10" 

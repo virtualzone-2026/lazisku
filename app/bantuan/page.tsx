@@ -36,15 +36,15 @@ export default function BantuanPage() {
           <div className="border border-gray-200 p-6 space-y-3 rounded-none hover:border-emerald-500 transition-colors">
             <h3 className="font-bold text-gray-900">Konfirmasi Transaksi</h3>
             <p className="text-xs text-gray-600 leading-relaxed">
-              Donasi QRIS biasanya terdeteksi otomatis. Jika sistem kami belum mengirimkan pesan sukses, silakan lampirkan bukti transfer Anda di sini.
+              Pembayaran lama belum dapat diverifikasi secara otomatis. Jika Anda sudah membayar, jangan membayar ulang. Simpan bukti dan nomor pesanan untuk pemeriksaan pengurus.
             </p>
           </div>
 
           {/* Card 2: Metode Pembayaran */}
           <div className="border border-gray-200 p-6 space-y-3 rounded-none hover:border-emerald-500 transition-colors">
-            <h3 className="font-bold text-gray-900">Metode QRIS & VA</h3>
+            <h3 className="font-bold text-gray-900">Status Pembayaran</h3>
             <p className="text-xs text-gray-600 leading-relaxed">
-              Panduan mengenai cara melakukan pembayaran melalui berbagai aplikasi *e-wallet* atau *m-banking* yang didukung sistem Pakasir.
+              Pakasir sudah berhenti beroperasi. Pembayaran online ditangguhkan sampai metode pengganti resmi tersedia.
             </p>
           </div>
 

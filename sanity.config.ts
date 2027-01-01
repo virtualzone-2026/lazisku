@@ -3,6 +3,7 @@ import { defineConfig, buildLegacyTheme } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import React from 'react';
 import { schemaTypes } from './sanity/schemaTypes';
+import { projectId, dataset } from './lib/sanity-config';
 
 const emeraldTheme = buildLegacyTheme({
   '--black': '#1f2937',
@@ -18,8 +19,8 @@ export default defineConfig([
   {
     name: 'lazis-khoiro-ummah', // ➔ Ini menggantikan ID url/teks kecil bawaan 'lazisku'
     title: 'Lazis Khoiro Ummah', // ➔ Ini nama utama di dropdown menu
-    projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'ID_PROJECT_ANDA',
-    dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
+    projectId,
+    dataset,
     basePath: '/studio',
 
     plugins: [structureTool()],

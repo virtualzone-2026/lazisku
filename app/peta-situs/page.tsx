@@ -3,15 +3,9 @@ export const dynamic = 'force-dynamic';
 
 import React from 'react';
 import { Metadata } from 'next';
-import { createClient } from 'next-sanity';
+import { clientRead as sanityClient } from '@/lib/sanity';
 
 // 🚀 CONFIG SANITY CLIENT BYPASS SAFE BULLETPROOF
-const sanityClient = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || '19a8r8sr',
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
-  apiVersion: '2026-06-20',
-  useCdn: false,
-});
 
 // ===================================================================
 // META DATA SEO TAK TERTANDINGI (OPEN GRAPH & METADATA LENGKAP)
@@ -58,8 +52,8 @@ export default async function PetaSitusPage() {
   try {
     // Ambil data agregat langsung dari Sanity secara simultan
     const query = `{
-      "programs": *[_type == "program"] | order(_createdAt desc) { title, "slug": slug.current },
-      "news": *[_type == "news"] | order(publishedAt desc) { title, "slug": slug.current }
+      "programs": *[_type == "program" && defined(slug.current) && slug.current!=""] | order(_createdAt desc) { title, "slug": slug.current },
+      "news": *[_type == "news" && defined(slug.current) && slug.current!=""] | order(publishedAt desc) { title, "slug": slug.current }
     }`;
     
     const data = await sanityClient.fetch(query);
@@ -73,9 +67,9 @@ export default async function PetaSitusPage() {
   const halamanInti = [
     { title: 'Beranda / Halaman Utama', url: '/' },
     { title: 'Kalkulator Zakat Otomatis', url: '/kalkulator' },
-    { title: 'Semua Program Donasi', url: '/program-donasi' },
+    { title: 'Semua Program Donasi', url: '/program' },
     { title: 'Tentang Kami & Legalitas', url: '/tentang-kami' },
-    { title: 'Hubungi Kami (Layanan Amil)', url: '/hubungi-kami' },
+    { title: 'Hubungi Kami (Layanan Amil)', url: '/kontak' },
   ];
 
   return (
@@ -140,8 +134,8 @@ export default async function PetaSitusPage() {
               <ul className="space-y-2.5 text-xs font-bold text-gray-600 max-h-[500px] overflow-y-auto pr-1">
                 {news.map((item, idx) => (
                   <li key={idx} className="border-b border-gray-50 pb-2 last:border-none">
-                    <a href={`/news/${item.slug}`} className="hover:text-emerald-600 transition block">
-                      {item.title} <span className="text-[10px] text-gray-300 font-normal block mt-0.5">{`https://www.lazisku.com/news/${item.slug}`}</span>
+                    <a href={`/blog/${item.slug}`} className="hover:text-emerald-600 transition block">
+                      {item.title} <span className="text-[10px] text-gray-300 font-normal block mt-0.5">{`https://www.lazisku.com/blog/${item.slug}`}</span>
                     </a>
                   </li>
                 ))}

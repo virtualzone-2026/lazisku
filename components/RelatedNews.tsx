@@ -2,11 +2,12 @@
 
 import React from 'react';
 import { Calendar } from 'lucide-react';
+import type {NewsItem} from '@/lib/news-data';
 
 interface RelatedNewsProps {
   currentSlug: string;
   category: string;
-  allNews: any[];
+  allNews: NewsItem[];
 }
 
 export default function RelatedNews({ currentSlug, category, allNews }: RelatedNewsProps) {
@@ -14,10 +15,10 @@ export default function RelatedNews({ currentSlug, category, allNews }: RelatedN
   if (!allNews || !Array.isArray(allNews) || allNews.length === 0) return null;
 
   // 🚀 FIXED: Fungsi pembantu aman untuk mengekstrak string dari field teks/objek manapun (Anti-Crash)
-  const extractString = (val: any): string => {
+  const extractString = (val: unknown): string => {
     if (!val) return '';
     if (typeof val === 'string') return val.trim();
-    if (typeof val === 'object' && val.current) return String(val.current).trim();
+    if (val&&typeof val === 'object' && 'current' in val && typeof val.current==='string') return val.current.trim();
     return ''; // Mengembalikan string kosong jika tipe datanya berupa objek mentah Sanity {_ref, _type}
   };
 
@@ -25,7 +26,7 @@ export default function RelatedNews({ currentSlug, category, allNews }: RelatedN
   const targetCategory = extractString(category).toLowerCase();
 
   // 1. Ambil artikel dengan kategori serupa (kecuali artikel aktif yang sedang dibaca)
-  const related = allNews.filter((post: any) => {
+  const related = allNews.filter((post) => {
     const postSlug = extractString(post?.slug);
     const postCategory = extractString(post?.category).toLowerCase();
     
@@ -38,12 +39,12 @@ export default function RelatedNews({ currentSlug, category, allNews }: RelatedN
   });
 
   // 2. Ambil artikel berita terbaru lainnya sebagai cadangan slot jika kategori sejenis kurang dari 3
-  const fallback = allNews.filter((post: any) => {
+  const fallback = allNews.filter((post) => {
     const postSlug = extractString(post?.slug);
     return (
       postSlug !== '' &&
       postSlug !== activeSlug &&
-      !related.some((r: any) => r.id === post.id)
+      !related.some((r) => r.id === post.id)
     );
   });
 
@@ -72,15 +73,15 @@ export default function RelatedNews({ currentSlug, category, allNews }: RelatedN
 
           return (
             <a 
-              href={`/blog/${postSlug}`} 
+              href={`/blog/${encodeURIComponent(postSlug)}`}
               key={post.id || postSlug}
               className="group flex flex-col space-y-2 bg-transparent rounded-xl overflow-hidden transition-all duration-200"
             >
               {/* Thumbnail Image */}
               <div className="rounded-xl overflow-hidden bg-gray-100 aspect-[16/10] w-full border border-gray-100 shadow-sm relative">
                 <img 
-                  src={post.imageUrl || '/images/placeholder.jpg'} 
-                  alt={typeof post.title === 'string' ? post.title : 'Wasilah News'} 
+                  src={post.imageUrl || '/images/banner-utama.png'}
+                  alt={typeof post.title === 'string' ? post.title : 'Lazisku News'}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </div>

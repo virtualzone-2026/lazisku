@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:audit": "tsc --skipLibCheck --strict --esModuleInterop --target es2022 --module commonjs --outDir .test-build lib/program-data.ts lib/news-data.ts lib/fundraiser-validation.ts lib/fundraiser-service.ts tests/audit.test.ts && node --test .test-build/tests/audit.test.js"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",

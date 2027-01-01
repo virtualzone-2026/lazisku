@@ -3,41 +3,24 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 
-interface CampaignProps {
-  initialData?: any[];
-}
-
-export default function Campaign({ initialData = [] }: CampaignProps) {
-  const [programs, setPrograms] = useState<any[]>(initialData.length > 0 ? initialData : []);
-  const [loading, setLoading] = useState(initialData.length === 0);
-  
-  const [selectedCategory, setSelectedCategory] = useState('SEMUA');
-  const [searchQuery, setSearchQuery] = useState('');
-
-  useEffect(() => {
-    if (initialData.length > 0) {
-      setPrograms(initialData);
-      setLoading(false);
-      return;
-    }
-
-    fetch('/api/programs?v=' + Date.now(), {
-      cache: 'no-store',
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'Pragma': 'no-cache'
-      }
-    })
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.success) setPrograms(json.data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error('Campaign component fetch error:', err);
-        setLoading(false);
-      });
-  }, [initialData]);
+import type { PublicProgram } from '@/lib/program-data';
+interface CampaignProps { initialData?: PublicProgram[] }
+export default function Campaign({initialData}:CampaignProps){
+  const [fetched,setFetched]=useState<PublicProgram[]>([]);
+  const [loading,setLoading]=useState(initialData===undefined);
+  const [error,setError]=useState('');
+  const programs=initialData??fetched;
+  const [selectedCategory,setSelectedCategory]=useState('SEMUA');
+  const [searchQuery,setSearchQuery]=useState('');
+  useEffect(()=>{
+    if(initialData!==undefined)return;
+    const controller=new AbortController();
+    fetch('/api/programs',{signal:controller.signal})
+      .then(async res=>{const json=await res.json();if(!res.ok||!json.success||!Array.isArray(json.data))throw Error('Data belum tersedia.');if(!controller.signal.aborted)setFetched(json.data);})
+      .catch(()=>{if(!controller.signal.aborted)setError('Program sementara belum dapat dimuat.');})
+      .finally(()=>{if(!controller.signal.aborted)setLoading(false);});
+    return ()=>controller.abort();
+  },[initialData]);
 
   // 🚀 DINAMIS: Mengekstrak semua kategori yang unik secara otomatis dari data Sanity
   const avaibleCategories = React.useMemo(() => {
@@ -51,7 +34,8 @@ export default function Campaign({ initialData = [] }: CampaignProps) {
     return ['SEMUA', ...Array.from(categories)];
   }, [programs]);
 
-  if (loading) {
+  if(error)return <p role="alert" className="text-center py-8 text-gray-500">{error}</p>;
+  if (loading && initialData===undefined) {
     return <div className="text-center py-16 text-gray-500 font-medium text-xs tracking-wider">MEMUAT PROGRAM KEBAIKAN...</div>;
   }
 
@@ -59,7 +43,7 @@ export default function Campaign({ initialData = [] }: CampaignProps) {
   const filteredPrograms = programs.filter((program) => {
     const matchesCategory = 
       selectedCategory === 'SEMUA' || 
-      program.category?.toUpperCase() === selectedCategory;
+      program.category.trim().toUpperCase() === selectedCategory;
     
     const matchesSearch = program.title?.toLowerCase().includes(searchQuery.toLowerCase());
 
@@ -117,7 +101,7 @@ export default function Campaign({ initialData = [] }: CampaignProps) {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {filteredPrograms.map((program) => (
-            <div key={program.id || program._id} className="bg-white rounded-none p-4 shadow-xs border border-gray-100 flex flex-col justify-between group hover:shadow-md transition-all duration-300">
+            <div key={program.id} className="bg-white rounded-none p-4 shadow-xs border border-gray-100 flex flex-col justify-between group hover:shadow-md transition-all duration-300">
               <div>
                 {/* Gambar Campaign Dinamis */}
                 <div className="relative h-40 w-full rounded-none overflow-hidden bg-gray-50 border-b border-gray-100">
@@ -151,7 +135,7 @@ export default function Campaign({ initialData = [] }: CampaignProps) {
                   href={`/campaign/${program.slug}`}
                   className="block w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white font-black py-2.5 rounded-none transition text-[10px] uppercase tracking-widest shadow-xs"
                 >
-                  Infak Sekarang ➔
+                  Lihat Program ➔
                 </Link>
               </div>
             </div>

@@ -11,6 +11,7 @@ function timeAgo(dateString: string) {
   const now = new Date();
   const past = new Date(dateString);
   const diffMs = now.getTime() - past.getTime();
+  if (!Number.isFinite(diffMs)) return "";
   
   const diffMins = Math.max(0, Math.floor(diffMs / 60000));
   const diffHours = Math.floor(diffMins / 60);
@@ -24,7 +25,7 @@ function timeAgo(dateString: string) {
 export async function GET() {
   try {
     // 🚀 QUERY GROQ TETAP DIJAGA KUALITASNYA
-    const query = `*[_type == "news"] | order(publishedAt desc)[0..11] {
+    const query = `*[_type == "news" && defined(slug.current) && slug.current!=""] | order(coalesce(publishedAt,_createdAt) desc)[0...12] {
       "id": _id,
       "slug": slug.current,
       title,
@@ -34,13 +35,13 @@ export async function GET() {
     }`;
 
     // 🚀 PROTEKSI 2: Hapus properti no-store, percayakan penanganan cache pada Next.js + CDN
-    const sanityNews = await client.fetch(query);
+    const sanityNews = await client.fetch<{id:string;slug:string;title:string;image?:string;category?:string;publishedAt:string}[]>(query);
 
-    const formattedNews = sanityNews.map((item: any) => ({
+    const formattedNews = sanityNews.map((item) => ({
       id: item.id,
       slug: item.slug,
       title: item.title,
-      image: item.image || '/images/placeholder.jpg',
+      image: item.image || '/images/banner-utama.png',
       category: item.category,
       publishedAt: item.publishedAt,
       timeAgo: timeAgo(item.publishedAt),
@@ -58,8 +59,7 @@ export async function GET() {
       }
     );
 
-  } catch (error: any) {
-    console.error('🔥 Fetch News API Error:', error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ success: false, error: "Berita belum tersedia." }, { status: 503 });
   }
 }
