@@ -26,7 +26,7 @@ export default function Footer() {
               </div>
             </div>
             <p className="text-xs text-gray-400 leading-relaxed font-medium">
-              Platform crowdfunding resmi Yayasan Khoiro Ummah Bina Umat. Menjembatani kebaikan Anda melalui penyaluran infak dan donasi yang aman, transparan, dan amanah menggunakan QRIS Instan.
+              Platform crowdfunding resmi Yayasan Khoiro Ummah Bina Umat. Menjembatani kebaikan Anda melalui penyaluran infak dan donasi yang aman, transparan, dan amanah melalui program kebaikan.
             </p>
           </div>
 

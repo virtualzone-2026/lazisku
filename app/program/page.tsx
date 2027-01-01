@@ -3,6 +3,7 @@
 
 import React from 'react';
 import Campaign from '@/components/Campaign';
+import { getPrograms } from '@/lib/programs';
 
 // 🚀 JURUS SAKTI ANTI-CACHE: Memaksa Next.js mengambil data segar dari API Sanity setiap halaman diakses
 export const dynamic = 'force-dynamic';
@@ -10,26 +11,9 @@ export const revalidate = 0;
 
 // Fungsi pembantu untuk mengambil data langsung dari API internal secara aman di level Server
 async function getProgramsData() {
-  try {
-    // Memanggil API route programs lokal dengan menyuntikkan timestamp untuk mematikan cache di tingkat server cdn
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-    const res = await fetch(`${baseUrl}/api/programs?v=${Date.now()}`, {
-      cache: 'no-store',
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'Pragma': 'no-cache',
-      },
-    });
-
-    if (!res.ok) return [];
-    const json = await res.json();
-    return json.success ? json.data : [];
-  } catch (error) {
-    console.error('🔥 Server Fetch Error di Halaman Program:', error);
-    return [];
-  }
+  try {return await getPrograms();}
+  catch {return undefined;}
 }
-
 export default async function ProgramPage() {
   // Mengambil data programs real-time langsung saat request masuk ke server
   const initialPrograms = await getProgramsData();
@@ -49,7 +33,7 @@ export default async function ProgramPage() {
             Semua Program Kebaikan
           </h1>
           <p className="text-gray-500 mt-1 font-medium text-sm">
-            Jelajahi dan salurkan infak terbaik Anda secara instan amanah melalui QRIS terintegrasi
+            Jelajahi program kebaikan. Pembayaran online sementara belum tersedia.
           </p>
         </div>
 

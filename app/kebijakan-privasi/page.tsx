@@ -64,7 +64,7 @@ export default function KebijakanPrivasiPage() {
                 <span className="text-emerald-600">02.</span> Bagaimana Kami Menggunakan Informasi Anda
               </h2>
               <ul className="list-disc list-inside pl-4 text-xs md:text-sm text-gray-600 space-y-1.5">
-                <li>Memproses tautan pembayaran instan secara aman melalui gerbang integrasi pihak ketiga (Pakasir API).</li>
+                <li>Memproses transaksi pembayaran melalui penyedia yang telah ditetapkan. Layanan pembayaran Pakasir sebelumnya telah dihentikan; pembayaran online kini ditangguhkan.</li>
                 <li>Mencatat histori riwayat infak Anda ke dalam sistem basis data internal kami (Sanity CMS) guna keperluan pelaporan donatur transparan.</li>
                 <li>Mengirimkan pesan konfirmasi notifikasi tagihan atau kuitansi digital sukses secara langsung ke nomor WhatsApp Anda.</li>
                 <li>Menganalisis statistik program donasi terpopuler guna mengoptimalkan penyaluran manfaat kemaslahatan secara lebih inklusif.</li>
@@ -87,7 +87,7 @@ export default function KebijakanPrivasiPage() {
                 <span className="text-emerald-600">04.</span> Pengungkapan Data Pihak Ketiga
               </h2>
               <p className="text-xs md:text-sm text-gray-600 pl-4">
-                Kami <strong>tidak pernah</strong> menjual, menyewakan, membagikan, atau memperdagangkan data pribadi donatur kepada pihak ketiga mana pun untuk kepentingan komersial/periklanan. Kami hanya membagikan data spesifik dengan mitra penyedia layanan finansial tepercaya kami (seperti Link Payment Gateway Pakasir) semata-mata demi kelancaran penyelesaian enkripsi transaksi donasi Anda.
+                Kami <strong>tidak pernah</strong> menjual, menyewakan, membagikan, atau memperdagangkan data pribadi donatur kepada pihak ketiga mana pun untuk kepentingan komersial/periklanan. Kami hanya membagikan data spesifik dengan mitra penyedia layanan finansial tepercaya kami (seperti penyedia pembayaran yang digunakan saat transaksi historis) semata-mata demi kelancaran penyelesaian enkripsi transaksi donasi Anda.
               </p>
             </div>
 

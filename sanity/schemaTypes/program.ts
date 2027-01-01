@@ -53,11 +53,11 @@ export default defineType({
     }),
     defineField({
       name: 'collectedRaw',
-      title: 'Nominal Terkumpul (Otomatis dari Pakasir)',
+      title: 'Nominal Terkumpul (Catatan Program)',
       type: 'number',
       initialValue: 0,
       readOnly: true, 
-      description: 'Field ini terkunci otomatis. Angka akan bertambah sendiri secara realtime saat donasi QRIS sukses.',
+      description: 'Field ini terkunci otomatis. Nilai pencatatan historis; pembayaran online sedang ditangguhkan.',
     }),
     defineField({
       name: 'targetAmount',
@@ -78,7 +78,7 @@ export default defineType({
       title: 'Daftar Donatur Terverifikasi',
       type: 'array',
       readOnly: true, 
-      description: 'List riwayat nama hamba allah dan donatur yang masuk dari sistem QRIS Pakasir.',
+      description: 'Catatan donasi historis program.',
       of: [
         {
           type: 'object',

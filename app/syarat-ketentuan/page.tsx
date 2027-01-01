@@ -61,7 +61,7 @@ export default function SyaratKetentuanPage() {
                 <span className="text-emerald-600">02.</span> Mekanisme Transaksi & Pembayaran Gateway
               </h2>
               <ul className="list-disc list-inside pl-4 text-xs md:text-sm text-gray-600 space-y-1.5">
-                <li>Seluruh pemrosesan pembayaran instan (QRIS maupun Virtual Account) dijembatani secara sah via sistem integrasi API Gateway Pakasir.</li>
+                <li>Catatan layanan: pembayaran QRIS dan Virtual Account sebelumnya menggunakan Pakasir. Pembayaran online sementara ditangguhkan karena penyedia tersebut telah berhenti beroperasi.</li>
                 <li>Nominal donasi minimal yang ditetapkan oleh platform demi efisiensi operasional sistem adalah sebesar <strong>Rp 10.000</strong> per transaksi.</li>
                 <li>Setiap transaksi yang statusnya telah dinyatakan berhasil oleh sistem pembayaran bersifat mutlak, final, dan tidak dapat dibatalkan atau ditarik kembali (*non-refundable*).</li>
               </ul>

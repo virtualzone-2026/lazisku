@@ -2,10 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import type {NewsItem} from '@/lib/news-data';
 
 export default function News() {
-  const [newsList, setNewsList] = useState<any[]>([]);
+  const [newsList, setNewsList] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error,setError]=useState(false);
 
   useEffect(() => {
     // 🚀 FIXED DYNAMIC FETCH: Ditambahkan parameter timestamp (?v=) dan cache: no-store agar anti-cache Next.js!
@@ -18,15 +20,17 @@ export default function News() {
     })
       .then((res) => res.json())
       .then((json) => {
-        if (json.success) setNewsList(json.data);
+        if(json.success&&Array.isArray(json.data))setNewsList(json.data);else setError(true);
         setLoading(false);
       })
       .catch((err) => {
         console.error('News component fetch error:', err);
+        setError(true);
         setLoading(false);
       });
   }, []);
 
+  if(error)return <p role="alert" className="text-center py-8 text-gray-500 text-sm">Berita sementara belum dapat dimuat.</p>;
   if (loading) return <div className="text-gray-400 text-xs text-center py-8">Memuat kabar terbaru...</div>;
   if (newsList.length === 0) return null;
 
@@ -55,7 +59,7 @@ export default function News() {
             {/* Wrapper Gambar Miniatur Berita: rounded-none di sini */}
             <div className="relative aspect-[16/10] w-full rounded-none overflow-hidden bg-gray-100 shadow-sm border border-gray-100">
               <img 
-                src={news.image || '/images/placeholder.jpg'} 
+                src={news.image || '/images/banner-utama.png'}
                 alt={news.title} 
                 className="object-cover w-full h-full group-hover:scale-105 transition duration-500"
               />

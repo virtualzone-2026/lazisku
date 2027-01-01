@@ -2,10 +2,12 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import type {NewsItem} from '@/lib/news-data';
 
 export default function BlogPage() {
-  const [newsList, setNewsList] = useState<any[]>([]);
+  const [newsList, setNewsList] = useState<NewsItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error,setError]=useState(false);
 
   useEffect(() => {
     // 🚀 FIXED: Menambahkan header cache level browser/client agar serasi dengan proteksi API Backend
@@ -18,15 +20,17 @@ export default function BlogPage() {
     })
       .then((res) => res.json())
       .then((json) => {
-        if (json.success) setNewsList(json.data);
+        if(json.success&&Array.isArray(json.data))setNewsList(json.data);else setError(true);
         setLoading(false);
       })
       .catch((err) => {
         console.error('🔥 Client Fetch News Error:', err);
+        setError(true);
         setLoading(false);
       });
   }, []);
 
+  if(error)return <p role="alert" className="text-center py-8 text-gray-500 text-sm">Berita sementara belum dapat dimuat.</p>;
   if (loading) return <div className="text-center py-20 text-gray-400 font-medium text-sm">Memuat kabar terbaru...</div>;
   if (newsList.length === 0) return <div className="text-center py-20 text-gray-400 text-sm">Belum ada berita yang diterbitkan.</div>;
 
@@ -47,7 +51,7 @@ export default function BlogPage() {
             <div className="lg:col-span-7">
               <div className="relative aspect-[16/9] rounded-2xl overflow-hidden shadow-md border border-gray-200/80 bg-gray-100">
                 <img 
-                  src={heroPost.image} 
+                  src={heroPost.image||"/images/banner-utama.png"}
                   alt={heroPost.title} 
                   className="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500"
                 />
@@ -106,7 +110,7 @@ export default function BlogPage() {
                 {/* Thumbnail */}
                 <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-gray-50 border border-gray-100 shadow-sm">
                   <img 
-                    src={post.image} 
+                    src={post.image||"/images/banner-utama.png"}
                     alt={post.title} 
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                   />

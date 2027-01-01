@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 // 🚀 MASTER SEO METADATA
 export const metadata: Metadata = {
   title: 'Hubungi Kami | Layanan Donatur LAZIS Khoiro Ummah',
-  description: 'Miliki pertanyaan mengenai program infak, sedekah subuh, atau cara pembayaran QRIS Pakasir? Hubungi tim admin resmi LAZIS Khoiro Ummah (lazisku.com) sekarang.',
+  description: 'Miliki pertanyaan mengenai program infak, sedekah subuh, atau status pembayaran donasi? Hubungi tim admin resmi LAZIS Khoiro Ummah (lazisku.com) sekarang.',
   keywords: ['kontak lazisku', 'nomor whatsapp lazis khoiro ummah', 'alamat lazisku com', 'layanan donatur'],
   alternates: {
     canonical: '/kontak',
@@ -83,7 +83,7 @@ export default function KontakPage() {
 
           <div className="pt-2">
             <p className="text-[10px] text-gray-400 font-medium italic">
-              *Konfirmasi data donasi manual/kendala sistem QRIS akan diproses secara instan pada jam operasional kerja.
+              Konfirmasi pembayaran lama memerlukan pemeriksaan oleh pengurus. Jangan membayar kembali bila dana sudah terpotong.
             </p>
           </div>
         </div>

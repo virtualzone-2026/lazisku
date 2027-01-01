@@ -1,14 +1,15 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import {safeLink,type NewsDetail,type Article} from '@/lib/news-data';
 import Link from 'next/link';
-import { PortableText } from '@portabletext/react';
+import { PortableText, type PortableTextComponents } from '@portabletext/react';
 import RelatedNews from '@/components/RelatedNews';
 
 // Custom Serializer untuk PortableText agar kebal dari eror objek {_ref, _type} inside rich text
-const portableTextComponents = {
+const portableTextComponents:PortableTextComponents = {
   types: {
-    image: ({ value }: any) => {
+    image: ({ value }) => {
       if (!value?.asset?.url) return null;
       return (
         <div className="my-6 space-y-2 w-full text-left">
@@ -29,8 +30,9 @@ const portableTextComponents = {
     },
   },
   marks: {
-    link: ({ children, value }: any) => {
-      const hrefStr = typeof value?.href === 'string' ? value.href : '#';
+    link: ({ children, value }) => {
+      const hrefStr = safeLink(value?.href);
+      if(!hrefStr)return <span>{children}</span>;
       const rel = !hrefStr.startsWith('/') ? 'noreferrer noopener' : undefined;
       const target = !hrefStr.startsWith('/') ? '_blank' : undefined;
       return (
@@ -47,46 +49,23 @@ const portableTextComponents = {
   },
 };
 
-interface BlogDetailClientProps {
-  slug: string;
-}
+interface BlogDetailClientProps {slug:string;data:NewsDetail&{article:Article}}
+export default function BlogDetailClient({slug,data}:BlogDetailClientProps){
+  const [shareStatus,setShareStatus]=useState('');
+  const {article,sidebarCampaigns,allNews}=data;
+  const renderSafeString=(val:unknown,fallback='')=>typeof val==='string'&&val.trim()?val:fallback;
+  async function copyArticle(){
+    try{await navigator.clipboard.writeText(window.location.href);setShareStatus('Tautan berhasil disalin.');}
+    catch{setShareStatus('Tidak dapat menyalin otomatis. Salin alamat halaman secara manual.');}
+  }
 
-export default function BlogDetailClient({ slug }: BlogDetailClientProps) {
-  const [data, setData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch(`/api/news/${slug}?v=` + Date.now())
-      .then((res) => res.json())
-      .then((json) => {
-        if (json.success) setData(json.data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error('Fetch blog detail error:', err);
-        setLoading(false);
-      });
-  }, [slug]);
-
-  if (loading) return <div className="text-center py-20 text-gray-500 font-medium text-sm">Memuat artikel...</div>;
-  if (!data || !data.article) return <div className="text-center py-20 text-red-500 font-medium text-sm">Artikel tidak ditemukan gaes.</div>;
-
-  const { article, sidebarCampaigns, allNews } = data;
-  
-  const renderSafeString = (val: any, fallback: string = ''): string => {
-    if (!val) return fallback;
-    if (typeof val === 'string') return val;
-    if (typeof val === 'object' && val.current) return String(val.current);
-    return fallback;
-  };
-
-  const formattedDate = article?.publishedAt 
+  const formattedDate = article?.publishedAt && Number.isFinite(Date.parse(article.publishedAt))
     ? new Date(article.publishedAt).toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',timeZone:'Asia/Jakarta'
       }) + ' WIB'
     : 'Kabar Terbaru';
 
@@ -131,7 +110,7 @@ export default function BlogDetailClient({ slug }: BlogDetailClientProps) {
           <div className="space-y-2 w-full">
             <div className="rounded-none overflow-hidden bg-gray-100 aspect-[16/9] w-full shadow-sm border border-gray-200/60">
               <img 
-                src={typeof article?.imageUrl === 'string' ? article.imageUrl : '/images/placeholder.jpg'} 
+                src={typeof article?.imageUrl === 'string' ? article.imageUrl : '/images/banner-utama.png'}
                 alt={renderSafeString(article?.alt, titleString)} 
                 className="w-full h-full object-cover" 
               />
@@ -143,7 +122,7 @@ export default function BlogDetailClient({ slug }: BlogDetailClientProps) {
 
           {/* Isi Konten Utama Berita */}
           <div className="text-gray-700 text-base leading-relaxed space-y-5 font-normal tracking-wide py-4 border-b border-gray-100 prose prose-emerald max-w-none w-full dynamic-portable-text">
-            {article?.content ? (
+            {Array.isArray(article?.content) ? (
               <PortableText value={article.content} components={portableTextComponents} />
             ) : (
               <p className="text-gray-400 italic">Isi berita belum diunggah dari Sanity Studio.</p>
@@ -160,9 +139,9 @@ export default function BlogDetailClient({ slug }: BlogDetailClientProps) {
           {/* Widget Share */}
           <div className="flex items-center space-x-3 pt-2 w-full">
             <span className="text-xs font-bold text-gray-400 uppercase">Bagikan:</span>
-            <button onClick={() => alert('Link berhasil disalin!')} className="px-4 py-2 bg-gray-100 hover:bg-emerald-50 hover:text-emerald-600 text-gray-600 text-xs font-bold rounded-none transition">
+            <button onClick={copyArticle} className="px-4 py-2 bg-gray-100 hover:bg-emerald-50 hover:text-emerald-600 text-gray-600 text-xs font-bold rounded-none transition">
               🔗 Salin Tautan
-            </button>
+            </button><span role="status" className="text-xs">{shareStatus}</span>
           </div>
 
         </div>
@@ -175,15 +154,15 @@ export default function BlogDetailClient({ slug }: BlogDetailClientProps) {
             </h3>
             
             <div className="space-y-3.5">
-              {sidebarCampaigns && sidebarCampaigns.map((program: any) => {
-                const pct = Math.min(Math.round((Number(program.collectedRaw || 0) / (Number(program.targetAmount) || 50000000)) * 100), 100);
+              {sidebarCampaigns && sidebarCampaigns.filter(program=>Boolean(program.slug)).map((program) => {
+                const pct = typeof program.targetAmount === "number" && program.targetAmount > 0 && typeof program.collectedRaw === "number" ? Math.max(0, Math.min(Math.round(program.collectedRaw / program.targetAmount * 100), 100)) : 0;
                 const pSlug = renderSafeString(program.slug, '');
                 const pTitle = renderSafeString(program.title, 'Program Kebaikan');
 
                 return (
                   <Link 
                     href={`/campaign/${pSlug}`} 
-                    key={program.id || pSlug || Math.random()} 
+                    key={program.id || pSlug}
                     className="group block bg-white p-3.5 rounded-none border border-gray-200/60 shadow-inner shadow-gray-50 hover:border-emerald-500 transition-all duration-300"
                   >
                     <h4 className="text-xs font-bold text-gray-800 line-clamp-2 group-hover:text-emerald-600 transition">
@@ -193,8 +172,8 @@ export default function BlogDetailClient({ slug }: BlogDetailClientProps) {
                       <div className="bg-emerald-500 h-full transition-all duration-500" style={{ width: `${pct}%` }}></div>
                     </div>
                     <div className="flex justify-between text-[10px] text-gray-400 font-bold mt-1.5">
-                      <span>TERCAPAI {pct}%</span>
-                      <span className="text-emerald-600">INFAK 🚀</span>
+                      <span>{program.targetAmount && typeof program.collectedRaw==="number"?`TERCAPAI ${pct}%`:"Target belum tersedia"}</span>
+                      <span className="text-emerald-600">LIHAT PROGRAM</span>
                     </div>
                   </Link>
                 );
